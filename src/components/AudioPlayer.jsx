@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import music from "../music.js";
 
 /**
  * Fond sonore en boucle.
@@ -12,9 +13,12 @@ export default function AudioPlayer({ src }) {
   const [started, setStarted] = useState(false);
 
   useEffect(() => {
+    const el = audioRef.current;
+    // Rend la musique pilotable (suspension pendant 2b / 2c / 2d…)
+    music.attach(el);
     const tryPlay = () => {
-      const el = audioRef.current;
-      if (!el) return;
+      // Suspendue : c'est music.release() qui la relancera
+      if (!el || music.held) return;
       el.volume = 1.0;
       el.play()
         .then(() => setStarted(true))
@@ -31,13 +35,17 @@ export default function AudioPlayer({ src }) {
     events.forEach((ev) =>
       window.addEventListener(ev, once, { passive: true }),
     );
-    return () => events.forEach((ev) => window.removeEventListener(ev, once));
+    return () => {
+      events.forEach((ev) => window.removeEventListener(ev, once));
+      music.detach(el);
+      el.pause(); // la musique d'une page quittée ne doit jamais continuer
+    };
   }, []);
 
   const toggleMute = () => {
     const el = audioRef.current;
     if (!el) return;
-    if (!started) {
+    if (!started && !music.held) {
       el.play()
         .then(() => setStarted(true))
         .catch(() => {});

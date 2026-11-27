@@ -48,7 +48,8 @@ export const chambreOverlays = {
         id: "tringle",
         title: "La tringle",
         left: 38.5, top: 8.6, width: 31.5, height: 3.4,
-        action: { replace: "AaB", sound: S("tringle.mp3") },
+        // volume : 0.5 au lieu de 0.9 par défaut (son jugé trop fort)
+        action: { replace: "AaB", sound: S("tringle.mp3"), volume: 0.5 },
       },
     ],
   },
@@ -94,12 +95,16 @@ export const chambreOverlays = {
     onFail: { closeAll: true },
   },
 
-  // house.png : ambiance glauque en boucle tant qu'on est sur la maison
-  // (y compris quand D1 / D2 / D3 sont ouvertes par-dessus).
+  // house.png → D1 / D2 / D3 : UN SEUL SON À LA FOIS (exclusiveAudio).
+  // La musique de la chambre se coupe (fondu) tant qu'on y est.
+  // ambianceglauque.mp3 tourne en boucle sur la maison ; à l'ouverture
+  // de D1, D2 ou D3 elle se met en pause pendant Deep.mp3, puis reprend
+  // là où elle en était. Elle s'arrête quand on quitte la maison.
   // Zones mesurées sur housemaquette.png (1009 × 1144).
   house: {
     image: I("house.png"),
     noMask: true,
+    exclusiveAudio: true,
     ambientSound: S("ambianceglauque.mp3"),
     zones: [
       { id: "D1", title: "La porte", left: 40.1, top: 35.6, width: 6.5, height: 13.6, action: { open: "D1" } },
@@ -107,7 +112,7 @@ export const chambreOverlays = {
       { id: "D3", title: "La fenêtre", left: 58.9, top: 32.3, width: 8.0, height: 12.4, action: { open: "D3" } },
     ],
   },
-  D1: { image: I("D1.png"), openSound: S("Deep.mp3") },
-  D2: { image: I("D2.png"), openSound: S("Deep.mp3") },
-  D3: { image: I("D3.png"), openSound: S("Deep.mp3") },
+  D1: { image: I("D1.png"), exclusiveAudio: true, openSound: S("Deep.mp3") },
+  D2: { image: I("D2.png"), exclusiveAudio: true, openSound: S("Deep.mp3") },
+  D3: { image: I("D3.png"), exclusiveAudio: true, openSound: S("Deep.mp3") },
 };

@@ -154,25 +154,33 @@ export const overlays = {
       },
     ],
   },
+  // ----- Partie cachée 2b → 2c → 2d : UN SEUL SON À LA FOIS -----
+  // exclusiveAudio: true → tant que l'image est affichée :
+  //  - la musique de fond de la page est suspendue (elle reprend
+  //    quand on revient à l'affiche ou à la pièce) ;
+  //  - le son d'ouverture (openSound) est le fond de l'image, coupé
+  //    dès qu'on change d'image ou qu'on la ferme ;
+  //  - un bruitage (porte verrouillée…) met ce fond en pause le temps
+  //    de sa lecture ; un nouveau son coupe toujours le précédent.
+
   // ----- Image 2b : révélée en cliquant sur KAEL DRAVEN -----
-  // pleurs.mp3 démarre à l'ouverture ; stopOnClose:true le coupe dès
-  // qu'on ouvre 2c OU qu'on quitte 2b (voir OverlayStack.jsx).
-  // Un minuscule endroit ouvre 2c.jpg et lance ambiance.mp3.
+  // pleurs.mp3 à l'ouverture. Un minuscule endroit ouvre 2c.jpg.
   // (Placement du point à ajuster avec ?debug — zone verte.)
   "2b": {
     image: "2b.jpg",
+    exclusiveAudio: true,
     openSound: "pleurs.mp3",
-    stopOnClose: true,
     zones: [
       {
         id: "point-secret",
         title: "Point secret",
         left: 48, top: 48, width: 4, height: 4,
-        action: { sound: "ambiance.mp3", open: "2c" },
+        action: { open: "2c" },
       },
     ],
   },
   // ----- Image 2c : la porte mystère en bois -----
+  // ambiance.mp3 à l'ouverture (fond de l'image).
   // Verrouillée : chaque clic joue « porte verrouillée.mp3 ».
   // Il faut prendre la HACHE dans l'inventaire (ramassée sur la
   // pochette 29) puis cliquer sur la porte : Fermé.mp3 joue en
@@ -181,6 +189,8 @@ export const overlays = {
   // Zone mesurée sur 2c.jpg (1024 × 1536) : battants + arche.
   "2c": {
     image: "2c.jpg",
+    exclusiveAudio: true,
+    openSound: "ambiance.mp3",
     zones: [
       {
         id: "porte",
@@ -196,9 +206,11 @@ export const overlays = {
     ],
   },
   // ----- Image 2d : la porte bleue -----
-  // Un clic joue porte_chambre.mp3, puis on entre dans la Chambre.
+  // Silence, puis un clic joue porte_chambre.mp3 en entier avant
+  // d'entrer dans la Chambre (dont la musique démarre ensuite).
   "2d": {
     image: "2d.png",
+    exclusiveAudio: true,
     zones: [
       {
         id: "porte-bleue",

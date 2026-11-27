@@ -10,8 +10,20 @@
 // ============================================================
 import { useEffect, useRef, useState } from "react";
 import { overlays as page1Overlays } from "../data/page1Data.js";
-import { IMG, SND, playSfx, playSfxCapped, playSfxThen } from "../soundUtils.js";
+import {
+  IMG,
+  SND,
+  playSfx,
+  playSfxCapped,
+  playSfxThen,
+  soloAmbient,
+  soloBed,
+  soloImageStop,
+  soloSfx,
+  soloStop,
+} from "../soundUtils.js";
 import inventory, { useInventory } from "../inventory.js";
+import music from "../music.js";
 import Digicode from "./Digicode.jsx";
 import discovered from "../discovered.js";
 
@@ -25,14 +37,27 @@ function OverlayImage({ def, onAction, onClose }) {
   useEffect(() => {
     // Fondu d'entrée + bruitage d'ouverture
     const t = requestAnimationFrame(() => setVisible(true));
+
+    // Images « un seul son à la fois » (exclusiveAudio) : le son
+    // d'ouverture devient le fond de l'image (canal solo), coupé dès
+    // que l'image change ou se ferme. L'ambiance d'une image restée
+    // dessous (maison) reprend alors toute seule.
+    if (def.exclusiveAudio) {
+      soloBed(def.openSound);
+      return () => {
+        cancelAnimationFrame(t);
+        soloImageStop();
+      };
+    }
+
     let stopOpenSound = null;
     if (def.openSound) {
       if (def.openSoundMaxMs) {
         playSfxCapped(def.openSound, def.openSoundMaxMs);
       } else {
         const audio = playSfx(def.openSound);
-        // stopOnClose : couper ce son dès que l'image change (ex. on
-        // passe à 2c) ou disparaît (on quitte 2b). Ex. pleurs.mp3.
+        // stopOnClose : couper ce son dès que l'image change ou
+        // disparaît (option libre ; 2b/2c/2d utilisent exclusiveAudio).
         if (def.stopOnClose && audio) {
           stopOpenSound = () => {
             try {
@@ -124,10 +149,16 @@ export default function OverlayStack({
 
   // ---- Sons d'ambiance en boucle (def.ambientSound) ----
   // Jouent tant que l'image est dans la pile, même si une autre image
-  // s'ouvre par-dessus (ex. house.png → D1/D2/D3).
+  // s'ouvre par-dessus. Ici : images SANS exclusiveAudio (ils se
+  // mélangent aux autres sons) ; pour les images exclusiveAudio,
+  // l'ambiance passe par le canal solo (voir plus bas).
   const ambient = useRef({}); // id → Audio
   useEffect(() => {
-    const wanted = new Set(stack.filter((id) => overlays[id]?.ambientSound));
+    const wanted = new Set(
+      stack.filter(
+        (id) => overlays[id]?.ambientSound && !overlays[id]?.exclusiveAudio,
+      ),
+    );
     Object.keys(ambient.current).forEach((id) => {
       if (!wanted.has(id)) {
         ambient.current[id].pause();
@@ -148,6 +179,33 @@ export default function OverlayStack({
     [],
   );
 
+  // ---- Images « un seul son à la fois » (def.exclusiveAudio) ----
+  // Tant qu'une de ces images est affichée, la musique de fond de la
+  // page est suspendue (fondu), puis elle reprend quand on en sort.
+  const topDef = stack.length > 0 ? overlays[stack[stack.length - 1]] : null;
+  const exclusive = !!topDef?.exclusiveAudio;
+  useEffect(() => {
+    if (!exclusive) return;
+    music.hold("solo");
+    return () => {
+      soloStop();
+      music.release("solo");
+    };
+  }, [exclusive]);
+
+  // Ambiance en boucle d'une image exclusiveAudio restée dans la pile
+  // (ex. ambianceglauque.mp3 de la maison, sous D1/D2/D3) : elle se met
+  // en pause pendant les autres sons et reprend ensuite.
+  const soloAmbientId = exclusive
+    ? [...stack]
+        .reverse()
+        .find((id) => overlays[id]?.exclusiveAudio && overlays[id]?.ambientSound)
+    : undefined;
+  useEffect(() => {
+    const d = soloAmbientId ? overlays[soloAmbientId] : null;
+    soloAmbient(d ? d.ambientSound : null, d?.ambientVolume);
+  }, [soloAmbientId, overlays]);
+
   if (stack.length === 0) return null;
   const topId = stack[stack.length - 1];
   const def = overlays[topId];
@@ -160,12 +218,18 @@ export default function OverlayStack({
   // l'image précédente de la pile.
   const closeOutside = def.closeToRoom ? () => setStack([]) : closeTop;
 
+  // Sur une image exclusiveAudio, chaque son passe par le canal solo :
+  // il coupe le précédent et met le fond en pause le temps de jouer.
+  // action.volume (facultatif) règle le volume d'un son (0 à 1).
+  const play = (name, volume) =>
+    def.exclusiveAudio ? soloSfx(name, { volume }) : playSfx(name, volume);
+
   const runAction = (action) => {
     if (!action) return closeTop();
 
     // { pickUp: "hache" } → l'objet rejoint l'inventaire, l'image reste
     if (action.pickUp) {
-      if (action.sound) playSfx(action.sound);
+      if (action.sound) play(action.sound, action.volume);
       inventory.add(action.pickUp);
       return;
     }
@@ -186,11 +250,17 @@ export default function OverlayStack({
     // { soundFirst: "x.mp3", ... } → joue le son EN ENTIER, puis la suite
     if (action.soundFirst) {
       const { soundFirst, ...rest } = action;
-      playSfxThen(soundFirst, () => runAction(rest), action.maxWaitMs);
+      const next = () => runAction(rest);
+      if (def.exclusiveAudio) {
+        // On quitte l'image juste après : le fond ne doit pas reprendre
+        soloSfx(soundFirst, { volume: action.volume, resumeBed: false, onEnd: next });
+      } else {
+        playSfxThen(soundFirst, next, action.volume);
+      }
       return;
     }
 
-    if (action.sound) playSfx(action.sound);
+    if (action.sound) play(action.sound, action.volume);
     if (action.goToPage) {
       // Petit délai pour laisser partir le son de validation
       setTimeout(() => {
