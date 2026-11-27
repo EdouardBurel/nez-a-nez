@@ -5,7 +5,10 @@
  * - respecte le bouton muet global (voir AudioPlayer.jsx)
  */
 const manager = {
-  defaultVolume: 0.35, // volume général des sons de survol
+  // Volume des sons de survol. Réglable zone par zone avec soundVolume
+  // (0 à 1). NB : jusqu'ici play() était défini DEUX fois dans cet objet
+  // et la 2e version ignorait soundVolume (tout jouait à 0.03).
+  defaultVolume: 0.03,
   muted: false,
   current: null,
   currentSrc: null,
@@ -13,41 +16,16 @@ const manager = {
 
   play(src, volume) {
     if (this.muted || !src) return;
-    const vol = volume ?? this.defaultVolume;
-    // même son encore en cours de lecture -> on le laisse continuer
-    if (
-      this.currentSrc === src &&
-      this.current &&
-      !this.current.paused &&
-      !this.current.ended
-    ) {
-      return;
-    }
-    this.stop(true);
-    const audio = new Audio(src);
-    audio.volume = vol;
-    audio.play().catch(() => {});
-    audio.onended = () => {
-      if (this.current === audio) {
-        this.current = null;
-        this.currentSrc = null;
-      }
-    };
-    this.current = audio;
-    this.currentSrc = src;
-  },
-
-  play(src) {
-    if (this.muted || !src) return;
+    const vol = Math.min(1, Math.max(0, volume ?? this.defaultVolume));
     // 32/33/34 partagent le même fichier : ne pas redémarrer
     if (this.currentSrc === src && this.current && !this.current.paused) {
       clearInterval(this.fadeTimer);
-      this.current.volume = 0.03;
+      this.current.volume = vol;
       return;
     }
     this.stop(true); // coupe net l'éventuel son précédent
     const audio = new Audio(src);
-    audio.volume = 0.03;
+    audio.volume = vol;
     audio.play().catch(() => {});
     this.current = audio;
     this.currentSrc = src;

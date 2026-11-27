@@ -19,10 +19,12 @@ export const chambreMusic = "audio/chambre/chambre1.mp3";
 // ---------- Zones de la scène (Chambre.png, 1537 × 1023) ----------
 // cx/cy = centre, w/h = taille, en % (comme hotspots.js)
 export const chambreHotspots = [
-  // La tringle de la penderie → Aa.png (suite de l'énigme dans les overlays)
-  // glowSize : lueur de survol RONDE, centrée sur la zone, de ce diamètre
-  // (la zone est une fine bande : sans ça, la lueur serait un mince ovale)
-  { id: "Aa", cx: 41.74, cy: 11.6, w: 7.5, h: 3.2, title: "La penderie", glowSize: "17vmin" },
+  // La penderie (toute l'ouverture du placard) → Aa.png, suite de
+  // l'énigme dans les overlays. Mesurée sur la maquette : x 555–702 px,
+  // y 5–545 px de 1537 × 1023.
+  // glowSize : lueur de survol RONDE de ce diamètre, centrée sur le
+  // placard (sinon elle épouserait la zone : un grand ovale vertical)
+  { id: "Aa", cx: 40.89, cy: 26.88, w: 9.56, h: 52.79, title: "La penderie", glowSize: "11vmin" },
   // Le petit cadre au mur
   { id: "Ab", cx: 32.53, cy: 17.6, w: 4.2, h: 8.6, image: I("Ab.png"), title: "Le cadre" },
   // Le cadre sur la coiffeuse (pas de masque : non compté)
@@ -33,8 +35,9 @@ export const chambreHotspots = [
 
 // ---------- Zones de survol (sons, bulles bleues) ----------
 export const chambreSoundZones = [
-  // Centre du miroir brisé
-  { id: "Ba", cx: 21.8, cy: 21.2, w: 3.2, h: 4.4, sound: S("Ba.mp3") },
+  // Centre du miroir brisé. Ba.mp3 est ~10 dB plus faible que Bb.mp3 :
+  // volume 0.12 au lieu de 0.03 (le volume par défaut des survols)
+  { id: "Ba", cx: 21.8, cy: 21.2, w: 3.2, h: 4.4, sound: S("Ba.mp3"), soundVolume: 0.12 },
   // Le téléphone
   { id: "Bb", cx: 14.5, cy: 81.0, w: 10, h: 13, sound: S("Bb.mp3") },
 ];
@@ -45,6 +48,7 @@ export const chambreOverlays = {
   // (zone mesurée sur la maquette Aatringle.jpg, 1024 × 1536)
   Aa: {
     image: I("Aa.png"),
+    vhs: true, // même filtre VHS que la chambre (pas sur la maison)
     zones: [
       {
         id: "tringle",
@@ -60,6 +64,7 @@ export const chambreOverlays = {
   // (zone mesurée sur la maquette AaBdigi.png)
   AaB: {
     image: I("AaB.png"),
+    vhs: true,
     noMask: true, // même pièce que Aa, déjà comptée
     zones: [
       {
@@ -75,6 +80,7 @@ export const chambreOverlays = {
   digicodeChambre: {
     type: "digicode",
     image: I("digicode-42612261.png"),
+    vhs: true,
     code: "42612261",
     beep: "Bip digicode.mp3",
     validation: "Validation digicode vitrine.mp3",

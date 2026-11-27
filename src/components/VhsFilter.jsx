@@ -1,23 +1,52 @@
 // ============================================================
-// VhsFilter.jsx — filtre « cassette VHS » sur l'image d'une scène
+// VhsFilter.jsx — filtre « cassette VHS » sur une image
 // ------------------------------------------------------------
-// En permanence : lignes de balayage, grain qui fourmille, vignettage
-// qui papillote, et une bande de « tracking » qui descend lentement
-// en décalant l'image.
-// De temps en temps (toutes les 2,5 à 7 s, au hasard) : un glitch
-// bref et mouvant — couleurs qui se dédoublent (rouge / cyan),
-// tranches de l'image qui tremblent de gauche à droite, petit saut
-// vertical, ligne de parasites. Parfois deux sursauts d'affilée.
+// En permanence, discret : lignes de balayage, grain, vignettage.
+// Une fois toutes les 12 s (EFFECT_EVERY_MS) : un « effet » — une
+// bande de tracking descend l'image en la décalant, et pendant son
+// passage un glitch bref et mouvant (franges rouge / cyan, tranches
+// qui tremblent, petit saut vertical, ligne de parasites).
+//
+// Utilisé sur la scène de la Chambre et sur les images marquées
+// vhs: true dans chambreData.js (Aa, AaB, digicode 4261 2261).
+// Une horloge commune à tous les filtres affichés garde le rythme
+// des 12 s même quand on ouvre ou ferme une de ces images.
 //
 // - Ne bloque jamais les clics (pointer-events: none).
 // - En pause quand une image est ouverte par-dessus (paused).
-// - Pas de glitch si le visiteur a demandé moins d'animations dans
-//   les réglages de son système (prefers-reduced-motion).
+// - Aucun effet si le visiteur a demandé moins d'animations dans les
+//   réglages de son système (prefers-reduced-motion).
 // Réglages visuels : section « Filtre VHS » de styles.css.
 // ============================================================
 import { useEffect, useState } from "react";
 
+export const EFFECT_EVERY_MS = 12000; // un effet toutes les 12 s
+const BAND_MS = 2600; // passage de la bande (= durée dans styles.css)
+
 const rand = (min, max) => min + Math.random() * (max - min);
+
+// ---- Horloge commune à tous les filtres affichés ----
+const clock = { subs: new Set(), timer: null };
+function onEffect(fn) {
+  clock.subs.add(fn);
+  if (!clock.timer) {
+    clock.timer = setInterval(
+      () => clock.subs.forEach((f) => f()),
+      EFFECT_EVERY_MS,
+    );
+  }
+  return () => {
+    clock.subs.delete(fn);
+    // Un instant de grâce : si un autre filtre prend le relais tout de
+    // suite (image ouverte ou fermée), l'horloge continue sans décalage.
+    setTimeout(() => {
+      if (clock.subs.size === 0 && clock.timer) {
+        clearInterval(clock.timer);
+        clock.timer = null;
+      }
+    }, 0);
+  };
+}
 
 // Tire au hasard l'allure d'un glitch
 function makeGlitch() {
@@ -40,39 +69,33 @@ function makeGlitch() {
   };
 }
 
-export default function VhsFilter({ image, paused }) {
+export default function VhsFilter({ image, paused = false }) {
+  const [band, setBand] = useState(null); // passage de la bande en cours
   const [glitch, setGlitch] = useState(null);
 
-  // Glitchs au hasard
   useEffect(() => {
     if (paused) return;
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    let t;
+    const timers = new Set();
     const later = (fn, ms) => {
-      t = setTimeout(fn, ms);
+      const t = setTimeout(() => {
+        timers.delete(t);
+        fn();
+      }, ms);
+      timers.add(t);
     };
-    const loop = () =>
+    const off = onEffect(() => {
+      setBand(Math.random()); // la bande commence à descendre…
       later(() => {
-        setGlitch(makeGlitch());
-        later(() => {
-          setGlitch(null);
-          if (Math.random() < 0.3) {
-            // second sursaut, juste après le premier
-            later(() => {
-              setGlitch(makeGlitch());
-              later(() => {
-                setGlitch(null);
-                loop();
-              }, rand(100, 280));
-            }, rand(60, 160));
-          } else {
-            loop();
-          }
-        }, rand(180, 600));
-      }, rand(2500, 7000));
-    loop();
+        setGlitch(makeGlitch()); // …et le glitch tombe pendant son passage
+        later(() => setGlitch(null), rand(250, 600));
+      }, rand(400, 1400));
+      later(() => setBand(null), BAND_MS);
+    });
     return () => {
-      clearTimeout(t);
+      off();
+      timers.forEach(clearTimeout);
+      setBand(null);
       setGlitch(null);
     };
   }, [paused]);
@@ -95,10 +118,12 @@ export default function VhsFilter({ image, paused }) {
         </filter>
       </svg>
 
-      {/* Bande de tracking qui descend lentement en décalant l'image */}
-      <div className="vhs-track">
-        <img src={image} alt="" draggable={false} />
-      </div>
+      {/* Bande de tracking : un passage par effet */}
+      {band !== null && (
+        <div key={band} className="vhs-track">
+          <img src={image} alt="" draggable={false} />
+        </div>
+      )}
 
       {glitch && (
         <div

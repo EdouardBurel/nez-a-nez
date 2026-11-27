@@ -24,6 +24,7 @@ import {
 } from "../soundUtils.js";
 import inventory, { useInventory } from "../inventory.js";
 import music from "../music.js";
+import VhsFilter from "./VhsFilter.jsx";
 import Digicode from "./Digicode.jsx";
 import discovered from "../discovered.js";
 
@@ -103,6 +104,7 @@ function OverlayImage({ def, onAction, onClose }) {
           src={IMG(def.image)}
           alt=""
           draggable={false}
+          className={def.vhs ? "vhs-graded" : undefined}
           style={{
             display: "block",
             maxWidth: "92vw",
@@ -111,6 +113,8 @@ function OverlayImage({ def, onAction, onClose }) {
             userSelect: "none",
           }}
         />
+        {/* vhs: true → même filtre VHS que la scène de la Chambre */}
+        {def.vhs && <VhsFilter image={IMG(def.image)} />}
         {(def.zones || [])
           // hideIfHas : la zone disparaît une fois l'objet ramassé
           .filter((zone) => !(zone.hideIfHas && inventory.has(zone.hideIfHas)))

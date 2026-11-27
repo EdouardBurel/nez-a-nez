@@ -191,7 +191,7 @@ const hotspots = [
     image: "assets/details/18.png",
     title: "La voyante",
     sound: "audio/spots/V.mp3",
-    soundVolume: 1.0,
+    soundVolume: 0.03, // = volume réellement entendu jusqu'ici (ce réglage était ignoré)
   },
   {
     id: "19",
@@ -640,7 +640,7 @@ export const soundZones = [
     w: 1.5,
     h: 2.9,
     sound: "audio/spots/V.mp3",
-    soundVolume: 1.0,
+    soundVolume: 0.03, // = volume réellement entendu jusqu'ici (ce réglage était ignoré)
   },
   { id: "N", cx: 90.89, cy: 42.0, w: 3.7, h: 9.8, sound: "audio/spots/N.mp3" },
   { id: "F", cx: 47.26, cy: 60.48, w: 1.8, h: 5.8, sound: "audio/spots/F.mp3" },
@@ -661,7 +661,7 @@ export const soundZones = [
     w: 7.6,
     h: 11.1,
     sound: "audio/spots/A.mp3",
-    soundVolume: 0.1,
+    soundVolume: 0.03, // = volume réellement entendu jusqu'ici (ce réglage était ignoré)
   },
   { id: "I2", cx: 4.49, cy: 89.52, w: 4.2, h: 9.5, sound: "audio/spots/I.mp3" },
   { id: "H", cx: 54.12, cy: 89.8, w: 10.7, h: 6.0, sound: "audio/spots/H.wav" },

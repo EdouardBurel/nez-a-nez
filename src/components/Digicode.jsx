@@ -12,6 +12,7 @@
 // ============================================================
 import { useEffect, useRef, useState } from "react";
 import { IMG, playSfx } from "../soundUtils.js";
+import VhsFilter from "./VhsFilter.jsx";
 
 export default function Digicode({ def, onSuccess, onFail, onClose, debug }) {
   const [visible, setVisible] = useState(false);
@@ -100,6 +101,7 @@ export default function Digicode({ def, onSuccess, onFail, onClose, debug }) {
           src={IMG(def.image)}
           alt=""
           draggable={false}
+          className={def.vhs ? "vhs-graded" : undefined}
           style={{
             display: "block",
             maxWidth: "92vw",
@@ -108,6 +110,9 @@ export default function Digicode({ def, onSuccess, onFail, onClose, debug }) {
             userSelect: "none",
           }}
         />
+
+        {/* vhs: true → filtre VHS sous les LEDs et les touches */}
+        {def.vhs && <VhsFilter image={IMG(def.image)} />}
 
         {/* ---------- LEDs de saisie (rangée du bas) ---------- */}
         {dots.map((d, i) => {
