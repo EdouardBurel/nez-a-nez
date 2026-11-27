@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import NeonSign from "./NeonSign.jsx";
+import VhsFilter from "./VhsFilter.jsx";
 import sounds from "../sounds.js";
 import { soundZones as cabinetSoundZones } from "../hotspots.js";
 
@@ -11,6 +12,10 @@ import { soundZones as cabinetSoundZones } from "../hotspots.js";
  *
  * Réutilisable pour toute pièce : passer `image`, `hotspots` et
  * `soundZones`. `showNeon` n'affiche l'enseigne que dans le cabinet.
+ * `vhs` ajoute le filtre cassette VHS sur l'image (la Chambre).
+ *
+ * Hotspot avec `glowSize` (ex. "17vmin") : lueur de survol ronde,
+ * centrée, de ce diamètre, quelle que soit la forme de la zone.
  */
 export default function Scene({
   hotspots,
@@ -21,6 +26,7 @@ export default function Scene({
   alt = "Le cabinet de curiosités NEZ à NEZ",
   soundZones = cabinetSoundZones,
   showNeon = true,
+  vhs = false,
 }) {
   const scrollerRef = useRef(null);
   const drag = useRef({ down: false, moved: false, startX: 0, startLeft: 0 });
@@ -90,8 +96,11 @@ export default function Scene({
       onPointerUp={endDrag}
       onPointerLeave={endDrag}
     >
-      <div className="scene" onClick={handleSceneClick}>
+      <div className={`scene${vhs ? " has-vhs" : ""}`} onClick={handleSceneClick}>
         <img className="scene-image" src={image} alt={alt} draggable="false" />
+
+        {/* Filtre VHS : au-dessus de l'image, sous les zones cliquables */}
+        {vhs && <VhsFilter image={image} paused={paused} />}
 
         {soundZones.map((zone) => (
           <div
@@ -115,12 +124,13 @@ export default function Scene({
           <button
             key={spot.id}
             type="button"
-            className={`hotspot${debug ? " debug" : ""}${visited.has(spot.id) ? " visited" : ""}`}
+            className={`hotspot${debug ? " debug" : ""}${visited.has(spot.id) ? " visited" : ""}${spot.glowSize ? " glow-round" : ""}`}
             style={{
               left: `${spot.cx - spot.w / 2}%`,
               top: `${spot.cy - spot.h / 2}%`,
               width: `${spot.w}%`,
               height: `${spot.h}%`,
+              ...(spot.glowSize ? { "--glow-size": spot.glowSize } : {}),
             }}
             aria-label={spot.title || `Curiosité ${spot.id}`}
             title={debug ? spot.id : undefined}

@@ -53,6 +53,7 @@ export default function Chambre({ debug, onGoToPage }) {
         hotspots={chambreHotspots}
         soundZones={chambreSoundZones}
         showNeon={false}
+        vhs // filtre cassette VHS avec glitchs (VhsFilter.jsx)
         onSelect={openHotspot}
         debug={debug}
         paused={!!active || stack.length > 0}

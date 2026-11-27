@@ -20,7 +20,9 @@ export const chambreMusic = "audio/chambre/chambre1.mp3";
 // cx/cy = centre, w/h = taille, en % (comme hotspots.js)
 export const chambreHotspots = [
   // La tringle de la penderie → Aa.png (suite de l'énigme dans les overlays)
-  { id: "Aa", cx: 41.74, cy: 11.6, w: 7.5, h: 3.2, title: "La penderie" },
+  // glowSize : lueur de survol RONDE, centrée sur la zone, de ce diamètre
+  // (la zone est une fine bande : sans ça, la lueur serait un mince ovale)
+  { id: "Aa", cx: 41.74, cy: 11.6, w: 7.5, h: 3.2, title: "La penderie", glowSize: "17vmin" },
   // Le petit cadre au mur
   { id: "Ab", cx: 32.53, cy: 17.6, w: 4.2, h: 8.6, image: I("Ab.png"), title: "Le cadre" },
   // Le cadre sur la coiffeuse (pas de masque : non compté)
@@ -48,8 +50,8 @@ export const chambreOverlays = {
         id: "tringle",
         title: "La tringle",
         left: 38.5, top: 8.6, width: 31.5, height: 3.4,
-        // volume : 0.5 au lieu de 0.9 par défaut (son jugé trop fort)
-        action: { replace: "AaB", sound: S("tringle.mp3"), volume: 0.5 },
+        // volume : 0.3 au lieu de 0.9 par défaut (son jugé trop fort)
+        action: { replace: "AaB", sound: S("tringle.mp3"), volume: 0.3 },
       },
     ],
   },
