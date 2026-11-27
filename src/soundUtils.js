@@ -12,8 +12,11 @@
 // Chemins alignés sur la structure du projet :
 //   images → public/assets/page1/   sons → public/audio/page1/
 // (les noms avec espaces/accents sont encodés ici)
-export const IMG = (name) => "/assets/page1/" + encodeURIComponent(name);
-export const SND = (name) => "/audio/page1/" + encodeURIComponent(name);
+// Un nom qui commence par "/" est un chemin complet (ex. "/assets/chambre/Aa.png")
+export const IMG = (name) =>
+  name.startsWith("/") ? name : "/assets/page1/" + encodeURIComponent(name);
+export const SND = (name) =>
+  name.startsWith("/") ? name : "/audio/page1/" + encodeURIComponent(name);
 
 // ---------- Bruitages one-shot (clics) ----------
 export function playSfx(name, volume = 0.9) {
@@ -22,6 +25,24 @@ export function playSfx(name, volume = 0.9) {
   a.volume = volume;
   // Le catch évite les erreurs "play() interrupted" dans la console
   a.play().catch(() => {});
+  return a;
+}
+
+// ---------- Joue un son PUIS enchaîne (ex. Fermé.mp3 → image 2d) ----------
+// cb est appelé à la fin du son, ou au plus tard après maxMs.
+export function playSfxThen(name, cb, maxMs = 3500) {
+  const a = playSfx(name);
+  let fired = false;
+  const go = () => {
+    if (fired) return;
+    fired = true;
+    cb();
+  };
+  if (a) {
+    a.addEventListener("ended", go);
+    a.addEventListener("error", go);
+  }
+  setTimeout(go, a ? maxMs : 0);
   return a;
 }
 

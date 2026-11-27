@@ -39,7 +39,7 @@ function grilleDigicode(box) {
 // ---------- Touches placées à partir de centres MESURÉS ----------
 // cols = [[x,x,x] par rangée] en % , rows = [y,y,y,y] en %
 // Utile quand le pavé est incliné et qu'une grille régulière ne colle pas.
-function touchesMesurees(cols, rows, kw, kh) {
+export function touchesMesurees(cols, rows, kw, kh) {
   const symbols = [
     ["1", "2", "3"],
     ["4", "5", "6"],
@@ -172,16 +172,40 @@ export const overlays = {
       },
     ],
   },
-  // ----- Image 2c : une porte. Cliquer sur la porte joue fermé.mp3. -----
-  // (Zone de la porte à ajuster avec ?debug — zone verte.)
+  // ----- Image 2c : la porte mystère en bois -----
+  // Verrouillée : chaque clic joue « porte verrouillée.mp3 ».
+  // Il faut prendre la HACHE dans l'inventaire (ramassée sur la
+  // pochette 29) puis cliquer sur la porte : Fermé.mp3 joue en
+  // entier, puis la porte laisse place à 2d.png.
+  // Une fois ouverte, plus besoin de la hache pour repasser.
+  // Zone mesurée sur 2c.jpg (1024 × 1536) : battants + arche.
   "2c": {
     image: "2c.jpg",
     zones: [
       {
         id: "porte",
         title: "La porte",
-        left: 30, top: 20, width: 40, height: 65,
-        action: { sound: "Fermé.mp3", keepOpen: true },
+        left: 14.5, top: 9.5, width: 71.5, height: 77,
+        action: {
+          requires: "hache",
+          unlockFlag: "porte2c-ouverte",
+          locked: { sound: "porte verrouillée.mp3", keepOpen: true },
+          unlocked: { soundFirst: "Fermé.mp3", replace: "2d" },
+        },
+      },
+    ],
+  },
+  // ----- Image 2d : la porte bleue -----
+  // Un clic joue porte_chambre.mp3, puis on entre dans la Chambre.
+  "2d": {
+    image: "2d.png",
+    zones: [
+      {
+        id: "porte-bleue",
+        title: "Entrer",
+        // Zone mesurée sur 2d.png (1024 × 1535)
+        left: 19, top: 3.5, width: 62, height: 93,
+        action: { soundFirst: "porte_chambre.mp3", goToPage: "chambre" },
       },
     ],
   },
@@ -308,9 +332,19 @@ export const overlays = {
   af4: { image: "AF4.png", openSound: "photo.mp3" },
 
   // ----- Image 29 : pochette Keyhole Vision -----
+  // NOUVEAU : le logo « Woodcutter Records » (une hache) en haut à
+  // droite se ramasse : la hache rejoint l'inventaire en bas à gauche.
   29: {
     image: "29.png",
     zones: [
+      {
+        id: "hache",
+        title: "La hache",
+        // Logo mesuré sur 29.png (1254 × 1254)
+        left: 87.6, top: 4.4, width: 10, height: 12.4,
+        hideIfHas: "hache",
+        action: { pickUp: "hache" },
+      },
       {
         id: "pupille",
         left: 50, top: 35, width: 16, height: 13,

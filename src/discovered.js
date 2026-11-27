@@ -15,6 +15,7 @@
 import cabinetHotspots from "./hotspots.js";
 import page1Hotspots from "./page1Hotspots.js";
 import { overlays } from "./data/page1Data.js";
+import { chambreHotspots, chambreOverlays } from "./data/chambreData.js";
 
 // Identifiants à exclure du décompte
 // Identifiants à exclure du décompte : la porte, les deux digicodes,
@@ -27,6 +28,11 @@ const EXCLUS = new Set([
   "15",
   "porte-page1",
   "16",
+  // Partie cachée (Kael Draven) : seule l'image AVEC masque compte.
+  // 2b (image noire), 2c (porte en bois) et 2d (porte bleue) non.
+  "2b",
+  "2c",
+  "2d",
 ]);
 
 // --- Construction de la liste complète des masques ---
@@ -53,6 +59,16 @@ function tousLesMasques() {
     ids.add("p:" + key);
   });
 
+  // Chambre (préfixe "ch:") : on ignore les images marquées
+  // noMask (Ac, AaB, la maison) et les digicodes.
+  chambreHotspots.forEach((s) => {
+    if (!s.noMask) ids.add("ch:" + s.id);
+  });
+  Object.entries(chambreOverlays).forEach(([key, def]) => {
+    if (def.noMask || def.type === "digicode") return;
+    ids.add("ch:" + key);
+  });
+
   return ids;
 }
 
@@ -76,7 +92,7 @@ const discovered = {
     return trouves.size;
   },
 
-  /** Marque un masque comme découvert. scope : "c" (cabinet) ou "p" (page 1) */
+  /** Marque un masque comme découvert. scope : "c" (cabinet), "p" (page 1) ou "ch" (chambre) */
   add(scope, id) {
     const key = scope + ":" + id;
     if (!TOUS.has(key) || trouves.has(key)) return;

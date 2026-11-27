@@ -8,9 +8,10 @@
 // - type: "digicode" → rendu spécial avec saisie de code.
 // Fondu d'apparition/disparition dans le même esprit que Lightbox.
 // ============================================================
-import { useEffect, useState } from "react";
-import { overlays } from "../data/page1Data.js";
-import { IMG, playSfx, playSfxCapped } from "../soundUtils.js";
+import { useEffect, useRef, useState } from "react";
+import { overlays as page1Overlays } from "../data/page1Data.js";
+import { IMG, SND, playSfx, playSfxCapped, playSfxThen } from "../soundUtils.js";
+import inventory, { useInventory } from "../inventory.js";
 import Digicode from "./Digicode.jsx";
 import discovered from "../discovered.js";
 
@@ -85,7 +86,10 @@ function OverlayImage({ def, onAction, onClose }) {
             userSelect: "none",
           }}
         />
-        {(def.zones || []).map((zone) => (
+        {(def.zones || [])
+          // hideIfHas : la zone disparaît une fois l'objet ramassé
+          .filter((zone) => !(zone.hideIfHas && inventory.has(zone.hideIfHas)))
+          .map((zone) => (
           <button
             key={zone.id}
             type="button"
@@ -109,7 +113,41 @@ function OverlayImage({ def, onAction, onClose }) {
   );
 }
 
-export default function OverlayStack({ stack, setStack, onGoToPage }) {
+export default function OverlayStack({
+  stack,
+  setStack,
+  onGoToPage,
+  overlays = page1Overlays,
+  scope = "p", // préfixe du compteur de masques ("p" page 1, "ch" chambre)
+}) {
+  useInventory(); // re-rendu quand l'inventaire change (hache ramassée…)
+
+  // ---- Sons d'ambiance en boucle (def.ambientSound) ----
+  // Jouent tant que l'image est dans la pile, même si une autre image
+  // s'ouvre par-dessus (ex. house.png → D1/D2/D3).
+  const ambient = useRef({}); // id → Audio
+  useEffect(() => {
+    const wanted = new Set(stack.filter((id) => overlays[id]?.ambientSound));
+    Object.keys(ambient.current).forEach((id) => {
+      if (!wanted.has(id)) {
+        ambient.current[id].pause();
+        delete ambient.current[id];
+      }
+    });
+    wanted.forEach((id) => {
+      if (ambient.current[id]) return;
+      const a = new Audio(SND(overlays[id].ambientSound));
+      a.loop = true;
+      a.volume = overlays[id].ambientVolume ?? 0.8;
+      a.play().catch(() => {});
+      ambient.current[id] = a;
+    });
+  }, [stack, overlays]);
+  useEffect(
+    () => () => Object.values(ambient.current).forEach((a) => a.pause()),
+    [],
+  );
+
   if (stack.length === 0) return null;
   const topId = stack[stack.length - 1];
   const def = overlays[topId];
@@ -124,6 +162,34 @@ export default function OverlayStack({ stack, setStack, onGoToPage }) {
 
   const runAction = (action) => {
     if (!action) return closeTop();
+
+    // { pickUp: "hache" } → l'objet rejoint l'inventaire, l'image reste
+    if (action.pickUp) {
+      if (action.sound) playSfx(action.sound);
+      inventory.add(action.pickUp);
+      return;
+    }
+
+    // { requires: "hache", unlockFlag, locked: {...}, unlocked: {...} }
+    // Il faut cliquer avec l'objet EN MAIN (pris dans l'inventaire).
+    // Une fois ouvert (unlockFlag), plus besoin de l'objet.
+    if (action.requires) {
+      const ok =
+        (action.unlockFlag && inventory.flag(action.unlockFlag)) ||
+        inventory.isSelected(action.requires);
+      if (!ok) return runAction(action.locked);
+      inventory.deselect();
+      if (action.unlockFlag) inventory.setFlag(action.unlockFlag);
+      return runAction(action.unlocked);
+    }
+
+    // { soundFirst: "x.mp3", ... } → joue le son EN ENTIER, puis la suite
+    if (action.soundFirst) {
+      const { soundFirst, ...rest } = action;
+      playSfxThen(soundFirst, () => runAction(rest), action.maxWaitMs);
+      return;
+    }
+
     if (action.sound) playSfx(action.sound);
     if (action.goToPage) {
       // Petit délai pour laisser partir le son de validation
@@ -134,12 +200,12 @@ export default function OverlayStack({ stack, setStack, onGoToPage }) {
       return;
     }
     if (action.replace) {
-      discovered.add("p", String(action.replace)); // compteur de masques
+      discovered.add(scope, String(action.replace)); // compteur de masques
       setStack((s) => [...s.slice(0, -1), String(action.replace)]);
       return;
     }
     if (action.open) {
-      discovered.add("p", String(action.open)); // compteur de masques
+      discovered.add(scope, String(action.open)); // compteur de masques
       setStack((s) => [...s, String(action.open)]);
       return;
     }

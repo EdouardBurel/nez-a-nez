@@ -9,6 +9,10 @@ import MaskCounter from "./components/MaskCounter.jsx";
 // ---------- NOUVEAU : page 1 ----------
 import Page1 from "./components/Page1.jsx";
 import OverlayStack from "./components/OverlayStack.jsx";
+// ---------- NOUVEAU : chambre + inventaire (hache) ----------
+import Chambre from "./components/Chambre.jsx";
+import Inventory from "./components/Inventory.jsx";
+import { chambreMusic } from "./data/chambreData.js";
 
 
 export default function App() {
@@ -18,7 +22,7 @@ export default function App() {
   const closeTimer = useRef(null);
 
   // ---------- NOUVEAU : navigation + pile d'overlays du cabinet ----------
-  const [page, setPage] = useState("cabinet"); // "cabinet" | "page1"
+  const [page, setPage] = useState("cabinet"); // "cabinet" | "page1" | "chambre"
   const [unlocked, setUnlocked] = useState(false); // digicode déjà réussi ?
   const [stack, setStack] = useState([]); // porte.png → digicode → ...
 
@@ -77,9 +81,23 @@ export default function App() {
   // nouvelle piste démarre au changement de page. Le bouton mute
   // reste le tien, et ne coupe toujours que la musique.
   const musicSrc =
-    page === "page1"
+    page === "chambre"
+      ? chambreMusic
+      : page === "page1"
       ? "audio/page1/" + encodeURIComponent("Musique de fond page 1.mp3")
       : "audio/fond-sonore.mp3";
+
+  // ---------- NOUVEAU : rendu de la chambre ----------
+  if (page === "chambre") {
+    return (
+      <div className="app">
+        <Chambre debug={debug} onGoToPage={goToPage} />
+        <AudioPlayer key={page} src={musicSrc} />
+        <MaskCounter />
+        <Inventory />
+      </div>
+    );
+  }
 
   // ---------- NOUVEAU : rendu de la page 1 ----------
   if (page === "page1") {
@@ -88,6 +106,7 @@ export default function App() {
         <Page1 debug={debug} onGoToPage={goToPage} />
         <AudioPlayer key={page} src={musicSrc} />
         <MaskCounter />
+        <Inventory />
       </div>
     );
   }
@@ -113,6 +132,7 @@ export default function App() {
 
       <AudioPlayer key={page} src={musicSrc} />
       <MaskCounter />
+      <Inventory />
 
       <div className="hint" aria-hidden="true">
         Faites défiler pour explorer&nbsp;— cliquez sur les curiosités
