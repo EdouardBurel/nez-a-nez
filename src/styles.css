@@ -883,38 +883,50 @@ body.is-holding-item * {
   display: none;
 }
 
-/* La bulle : sa pointe se pose sur le haut du téléphone */
+/* La bulle : sa pointe se pose sur le haut du téléphone.
+   Taille : le font-size ci-dessous ; tout le reste suit (en em). */
 .phone-bubble {
   position: absolute;
   z-index: 30;
   pointer-events: auto; /* reste utilisable même si la scène est figée */
   width: max-content;
-  --tail: 1.5em; /* hauteur de la pointe */
+  font-size: clamp(12px, 1vw, 15px);
+  --bw: 2px; /* épaisseur du contour */
+  --tail: 1.1em; /* hauteur de la pointe */
+  --tail-w: 1.1em; /* largeur de la pointe */
+  --tail-x: 0.9em; /* écart entre le bord de la bulle et la pointe */
+  /* bout de la pointe, mesuré depuis le bord de la bulle */
+  --tip-x: calc(var(--bw) + var(--tail-x) + 0.08 * var(--tail-w));
 }
 .phone-bubble.is-right {
-  transform: translate(-1.22em, calc(-100% - var(--tail) + 3px));
+  transform: translate(
+    calc(-1 * var(--tip-x)),
+    calc(-100% - var(--tail) + var(--bw) + 1px)
+  );
 }
 .phone-bubble.is-left {
-  transform: translate(calc(-100% + 1.22em), calc(-100% - var(--tail) + 3px));
+  transform: translate(
+    calc(-100% + var(--tip-x)),
+    calc(-100% - var(--tail) + var(--bw) + 1px)
+  );
 }
 
 .phone-bubble-body {
   position: relative;
-  padding: 0.65em 1.1em;
+  padding: 0.45em 0.8em;
   background: #fffdf3;
   color: #121212;
-  border: 3px solid #121212;
-  border-radius: 1.4em;
-  box-shadow: 4px 5px 0 rgba(0, 0, 0, 0.35);
+  border: var(--bw) solid #121212;
+  border-radius: 1em;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.35);
   font-family: "Comic Sans MS", "Comic Neue", "Chalkboard SE", "Marker Felt", cursive;
-  font-size: clamp(15px, 1.7vw, 22px);
   font-weight: 700;
   line-height: 1.2;
-  transform-origin: 1.22em calc(100% + var(--tail));
-  animation: bubble-pop 260ms cubic-bezier(0.2, 1.5, 0.4, 1) both;
+  transform-origin: var(--tip-x) calc(100% + var(--tail) - var(--bw) - 1px);
+  animation: bubble-pop 240ms cubic-bezier(0.2, 1.5, 0.4, 1) both;
 }
 .phone-bubble.is-left .phone-bubble-body {
-  transform-origin: calc(100% - 1.22em) calc(100% + var(--tail));
+  transform-origin: calc(100% - var(--tip-x)) calc(100% + var(--tail) - var(--bw) - 1px);
 }
 
 /* La pointe : triangle noir (contour) + triangle clair (intérieur) */
@@ -922,31 +934,31 @@ body.is-holding-item * {
 .phone-bubble-body::after {
   content: "";
   position: absolute;
-  top: calc(100% - 1px);
 }
 .phone-bubble-body::before {
-  left: 1.1em;
-  width: 1.5em;
+  top: calc(100% - 1px);
+  left: var(--tail-x);
+  width: var(--tail-w);
   height: var(--tail);
   background: #121212;
   clip-path: polygon(0 0, 100% 0, 8% 100%);
 }
 .phone-bubble-body::after {
-  top: calc(100% - 4px);
-  left: calc(1.1em + 3px);
-  width: calc(1.5em - 9px);
-  height: calc(var(--tail) - 6px);
+  top: calc(100% - var(--bw) - 1px);
+  left: calc(var(--tail-x) + var(--bw));
+  width: calc(var(--tail-w) - 3 * var(--bw));
+  height: calc(var(--tail) - 2 * var(--bw));
   background: #fffdf3;
   clip-path: polygon(0 0, 100% 0, 8% 100%);
 }
 .phone-bubble.is-left .phone-bubble-body::before {
   left: auto;
-  right: 1.1em;
+  right: var(--tail-x);
   clip-path: polygon(0 0, 100% 0, 92% 100%);
 }
 .phone-bubble.is-left .phone-bubble-body::after {
   left: auto;
-  right: calc(1.1em + 3px);
+  right: calc(var(--tail-x) + var(--bw));
   clip-path: polygon(0 0, 100% 0, 92% 100%);
 }
 

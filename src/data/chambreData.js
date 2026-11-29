@@ -9,7 +9,7 @@
 // masques (pas de masque visible, ou simple étape d'une énigme).
 // ============================================================
 import { touchesMesurees } from "./page1Data.js";
-import { PHONES } from "./phones.js";
+import { PHONES, PHONE_RING } from "./phones.js";
 
 const I = (f) => "/assets/chambre/" + f; // images
 const S = (f) => "/audio/chambre/" + f; // sons
@@ -34,8 +34,8 @@ export const chambreHotspots = [
   { id: "Ad", cx: 83.0, cy: 50.0, w: 19.2, h: 19.1, image: I("Ad.png"), title: "Le lit" },
   // Le téléphone sur la table, à côté du verre : bulle de BD + message
   // (voir data/phones.js). Pas de lueur au survol, pas compté comme masque.
-  // Bb.mp3 est attaché ici pour que le survol du téléphone le joue
-  // toujours (la zone cliquable bloquerait sinon la zone sonore dessous).
+  // La sonnerie (Bb.mp3, PHONE_RING) est attachée ici pour que le survol
+  // du téléphone la joue (la zone cliquable bloquerait la zone sonore dessous).
   {
     id: "phone",
     cx: PHONES.chambre.zone.left + PHONES.chambre.zone.width / 2,
@@ -46,7 +46,7 @@ export const chambreHotspots = [
     phone: PHONES.chambre,
     noGlow: true,
     noMask: true,
-    sound: S("Bb.mp3"),
+    sound: PHONE_RING,
   },
 ].map((spot) => ({ clickSound: "audio/clicks/photoClick.mp3", ...spot }));
 

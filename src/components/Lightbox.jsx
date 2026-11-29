@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import PhoneBubble from './PhoneBubble.jsx'
+import sounds from '../sounds.js'
+import { PHONE_RING } from '../data/phones.js'
 
 const DEBUG =
   typeof window !== 'undefined' &&
@@ -9,9 +11,9 @@ const DEBUG =
  * Pop-up d'image : fondu à l'ouverture et à la fermeture.
  * Se ferme avec le bouton ×, un clic hors de l'image, ou la touche Échap.
  *
- * Image avec un téléphone (spot.phone, voir data/phones.js) : cliquer
- * sur le téléphone ouvre la bulle de BD et son message. Pas de lueur
- * au survol du téléphone.
+ * Image avec un téléphone (spot.phone, voir data/phones.js) : le survol
+ * joue la sonnerie (pas de lueur), le clic ouvre la bulle de BD et son
+ * message. Pas de sonnerie pendant le message : un seul son à la fois.
  */
 export default function Lightbox({ spot, closing, onClose }) {
   const closeBtn = useRef(null)
@@ -53,7 +55,12 @@ export default function Lightbox({ spot, closing, onClose }) {
                 height: phone.zone.height + '%',
               }}
               aria-label="Le téléphone"
-              onClick={() => setTalking(true)}
+              onMouseEnter={() => !talking && sounds.play(PHONE_RING)}
+              onFocus={() => !talking && sounds.play(PHONE_RING)}
+              onClick={() => {
+                sounds.stop(true) // la sonnerie s'arrête, le message commence
+                setTalking(true)
+              }}
             />
           )}
           {phone && talking && !closing && (

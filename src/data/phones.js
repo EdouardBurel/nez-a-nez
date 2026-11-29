@@ -1,8 +1,9 @@
 // ============================================================
 // phones.js — les 4 téléphones « messages » du site
 // ------------------------------------------------------------
-// Cliquer sur un téléphone ouvre une bulle de BD : un bout d'adresse
-// ".../<code>" s'écrit lettre après lettre pendant que le message
+// Survoler un téléphone joue la sonnerie PHONE_RING (Bb.mp3, celle de
+// la Chambre). Cliquer dessus ouvre une bulle de BD : un bout d'adresse
+// "/<code>" s'écrit lettre après lettre pendant que le message
 // audio/phones/<code>.mp3 joue. Le texte n'est complet qu'à la toute
 // fin du son (son de 10 s → écriture de 10 s).
 //
@@ -17,6 +18,9 @@
 // zone : le téléphone, en % de l'image (comme les autres zones).
 // side : côté où s'ouvre la bulle ("right" ou "left" du téléphone).
 // ============================================================
+
+// Sonnerie au survol des 4 téléphones (volume des survols : 0.03)
+export const PHONE_RING = "/audio/chambre/Bb.mp3";
 
 export const PHONES = {
   // Photo 45 du cabinet : le téléphone sur les genoux de l'homme

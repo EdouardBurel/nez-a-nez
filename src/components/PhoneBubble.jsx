@@ -1,7 +1,7 @@
 // ============================================================
 // PhoneBubble.jsx — bulle de BD d'un téléphone (voir data/phones.js)
 // ------------------------------------------------------------
-// - Joue audio/phones/<code>.mp3 et écrit ".../<code>" au même
+// - Joue audio/phones/<code>.mp3 et écrit "/<code>" au même
 //   rythme : la dernière lettre apparaît quand le son se termine
 //   (calé sur la position de lecture réelle du son).
 // - La musique de fond se met en pause (fondu) pendant le message.
@@ -19,7 +19,7 @@ const PHONE_VOLUME = 0.6; // volume des messages
 const FALLBACK_MS = 10000; // si le son ne peut pas être lu : 10 s d'écriture
 
 export default function PhoneBubble({ phone, onClose }) {
-  const text = ".../" + phone.code;
+  const text = "/" + phone.code;
   const [shown, setShown] = useState(0); // nombre de lettres écrites
   const [done, setDone] = useState(false);
   const bubbleRef = useRef(null);
