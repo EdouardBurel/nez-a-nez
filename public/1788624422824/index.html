@@ -1,0 +1,36 @@
+<!doctype html>
+<!--
+  Page vidéo secrète : on y arrive en recopiant l'adresse révélée par
+  la bulle d'un téléphone (voir src/data/phones.js).
+  Pour changer la vidéo : remplacer public/videos/video2.mp4
+-->
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>NEZ à NEZ</title>
+    <style>
+      html,
+      body {
+        height: 100%;
+        margin: 0;
+        background: #000;
+      }
+      body {
+        display: grid;
+        place-items: center;
+      }
+      video {
+        display: block;
+        width: 100vw;
+        height: 100vh;
+        object-fit: contain;
+        background: #000;
+      }
+    </style>
+  </head>
+  <body>
+    <video src="/videos/video2.mp4" controls autoplay playsinline></video>
+  </body>
+</html>

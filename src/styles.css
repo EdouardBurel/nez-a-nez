@@ -851,3 +851,153 @@ body.is-holding-item * {
     animation: none;
   }
 }
+
+/* ==========================================================
+   Téléphones : bulle de BD (PhoneBubble.jsx, data/phones.js)
+   ========================================================== */
+
+/* Image de la Lightbox : repère pour placer le téléphone en % */
+.lightbox-media {
+  position: relative;
+}
+
+/* Zone cliquable du téléphone dans une image : pas de lueur */
+.phone-zone {
+  position: absolute;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+.phone-zone:focus-visible {
+  outline: 2px solid var(--lanterne);
+  outline-offset: 2px;
+}
+.phone-zone.debug {
+  outline: 2px dashed #00ff66;
+  background: rgba(0, 255, 102, 0.15);
+}
+
+/* Hotspot sans lueur au survol (téléphone de la Chambre) */
+.hotspot.no-glow::after {
+  display: none;
+}
+
+/* La bulle : sa pointe se pose sur le haut du téléphone */
+.phone-bubble {
+  position: absolute;
+  z-index: 30;
+  pointer-events: auto; /* reste utilisable même si la scène est figée */
+  width: max-content;
+  --tail: 1.5em; /* hauteur de la pointe */
+}
+.phone-bubble.is-right {
+  transform: translate(-1.22em, calc(-100% - var(--tail) + 3px));
+}
+.phone-bubble.is-left {
+  transform: translate(calc(-100% + 1.22em), calc(-100% - var(--tail) + 3px));
+}
+
+.phone-bubble-body {
+  position: relative;
+  padding: 0.65em 1.1em;
+  background: #fffdf3;
+  color: #121212;
+  border: 3px solid #121212;
+  border-radius: 1.4em;
+  box-shadow: 4px 5px 0 rgba(0, 0, 0, 0.35);
+  font-family: "Comic Sans MS", "Comic Neue", "Chalkboard SE", "Marker Felt", cursive;
+  font-size: clamp(15px, 1.7vw, 22px);
+  font-weight: 700;
+  line-height: 1.2;
+  transform-origin: 1.22em calc(100% + var(--tail));
+  animation: bubble-pop 260ms cubic-bezier(0.2, 1.5, 0.4, 1) both;
+}
+.phone-bubble.is-left .phone-bubble-body {
+  transform-origin: calc(100% - 1.22em) calc(100% + var(--tail));
+}
+
+/* La pointe : triangle noir (contour) + triangle clair (intérieur) */
+.phone-bubble-body::before,
+.phone-bubble-body::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 1px);
+}
+.phone-bubble-body::before {
+  left: 1.1em;
+  width: 1.5em;
+  height: var(--tail);
+  background: #121212;
+  clip-path: polygon(0 0, 100% 0, 8% 100%);
+}
+.phone-bubble-body::after {
+  top: calc(100% - 4px);
+  left: calc(1.1em + 3px);
+  width: calc(1.5em - 9px);
+  height: calc(var(--tail) - 6px);
+  background: #fffdf3;
+  clip-path: polygon(0 0, 100% 0, 8% 100%);
+}
+.phone-bubble.is-left .phone-bubble-body::before {
+  left: auto;
+  right: 1.1em;
+  clip-path: polygon(0 0, 100% 0, 92% 100%);
+}
+.phone-bubble.is-left .phone-bubble-body::after {
+  left: auto;
+  right: calc(1.1em + 3px);
+  clip-path: polygon(0 0, 100% 0, 92% 100%);
+}
+
+/* Le texte : une ligne, sélectionnable pour le copier-coller.
+   La suite non écrite reste invisible mais garde sa place : la bulle
+   ne change pas de taille pendant l'écriture. */
+.phone-bubble-text {
+  margin: 0;
+  white-space: nowrap;
+  letter-spacing: 0.03em;
+  cursor: text;
+  user-select: text;
+}
+.phone-bubble-text.is-done {
+  user-select: all; /* un clic sélectionne toute l'adresse */
+}
+.phone-bubble-rest {
+  visibility: hidden;
+}
+.phone-bubble-caret {
+  display: inline-block;
+  width: 0;
+}
+.phone-bubble-caret::after {
+  content: "▌";
+  animation: caret-blink 0.8s steps(1) infinite;
+}
+
+@keyframes bubble-pop {
+  from { transform: scale(0.3); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+@keyframes caret-blink {
+  50% { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .phone-bubble-body,
+  .phone-bubble-caret::after {
+    animation: none;
+  }
+}
+
+/* Texte réservé aux lecteurs d'écran */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

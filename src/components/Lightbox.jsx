@@ -1,16 +1,27 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import PhoneBubble from './PhoneBubble.jsx'
+
+const DEBUG =
+  typeof window !== 'undefined' &&
+  new URLSearchParams(window.location.search).has('debug')
 
 /**
  * Pop-up d'image : fondu à l'ouverture et à la fermeture.
  * Se ferme avec le bouton ×, un clic hors de l'image, ou la touche Échap.
+ *
+ * Image avec un téléphone (spot.phone, voir data/phones.js) : cliquer
+ * sur le téléphone ouvre la bulle de BD et son message. Pas de lueur
+ * au survol du téléphone.
  */
 export default function Lightbox({ spot, closing, onClose }) {
   const closeBtn = useRef(null)
+  const [talking, setTalking] = useState(false)
 
   useEffect(() => {
     closeBtn.current?.focus()
   }, [])
 
+  const phone = spot.phone
   return (
     <div
       className={`lightbox${closing ? ' is-closing' : ''}`}
@@ -29,7 +40,26 @@ export default function Lightbox({ spot, closing, onClose }) {
         >
           ×
         </button>
-        <img src={spot.image} alt={spot.title || `Curiosité ${spot.id}`} />
+        <div className="lightbox-media">
+          <img src={spot.image} alt={spot.title || `Curiosité ${spot.id}`} />
+          {phone && (
+            <button
+              type="button"
+              className={`phone-zone${DEBUG ? ' debug' : ''}`}
+              style={{
+                left: phone.zone.left + '%',
+                top: phone.zone.top + '%',
+                width: phone.zone.width + '%',
+                height: phone.zone.height + '%',
+              }}
+              aria-label="Le téléphone"
+              onClick={() => setTalking(true)}
+            />
+          )}
+          {phone && talking && !closing && (
+            <PhoneBubble phone={phone} onClose={() => setTalking(false)} />
+          )}
+        </div>
       </figure>
     </div>
   )

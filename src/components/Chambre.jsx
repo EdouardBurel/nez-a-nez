@@ -9,6 +9,7 @@ import { useCallback, useRef, useState } from "react";
 import Scene from "./Scene.jsx";
 import Lightbox from "./Lightbox.jsx";
 import OverlayStack from "./OverlayStack.jsx";
+import PhoneBubble from "./PhoneBubble.jsx";
 import {
   chambreImage,
   chambreHotspots,
@@ -22,10 +23,17 @@ export default function Chambre({ debug, onGoToPage }) {
   const [active, setActive] = useState(null);
   const [closing, setClosing] = useState(false);
   const [stack, setStack] = useState([]);
+  const [phone, setPhone] = useState(null); // bulle du téléphone ouverte
   const closeTimer = useRef(null);
+  const closePhone = useCallback(() => setPhone(null), []);
 
   const openHotspot = useCallback((spot) => {
     sounds.play(spot.clickSound);
+    // Le téléphone : bulle de BD + message, posée dans la scène
+    if (spot.phone) {
+      setPhone(spot.phone);
+      return;
+    }
     discovered.add("ch", spot.id); // compteur de masques
     if (chambreOverlays[spot.id]) {
       setStack([String(spot.id)]);
@@ -56,8 +64,11 @@ export default function Chambre({ debug, onGoToPage }) {
         vhs // filtre cassette VHS avec glitchs (VhsFilter.jsx)
         onSelect={openHotspot}
         debug={debug}
-        paused={!!active || stack.length > 0}
-      />
+        // Bulle ouverte : la scène se fige (pas d'autres sons de survol)
+        paused={!!active || stack.length > 0 || !!phone}
+      >
+        {phone && <PhoneBubble phone={phone} onClose={closePhone} />}
+      </Scene>
 
       {active && (
         <Lightbox spot={active} closing={closing} onClose={closeLightbox} />

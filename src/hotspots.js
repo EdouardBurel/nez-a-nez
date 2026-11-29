@@ -10,6 +10,8 @@
  * bas ne servent que pour les lettres en zone libre, ou pour deborder
  * autour d'un hotspot (meme fichier -> le son continue sans coupure).
  */
+import { PHONES } from "./data/phones.js";
+
 const hotspots = [
   {
     id: "01",
@@ -181,6 +183,7 @@ const hotspots = [
     h: 21.8,
     image: "assets/details/17.png",
     title: "Le bureau du détective",
+    phone: PHONES.c17, // téléphone sous la lampe → bulle + message
   },
   {
     id: "18",
@@ -190,6 +193,7 @@ const hotspots = [
     h: 16.2,
     image: "assets/details/18.png",
     title: "La voyante",
+    phone: PHONES.c18, // téléphone sur les genoux → bulle + message
     sound: "audio/spots/V.mp3",
     soundVolume: 0.03, // = volume réellement entendu jusqu'ici (ce réglage était ignoré)
   },
@@ -478,6 +482,7 @@ const hotspots = [
     h: 4.7,
     image: "assets/details/45.png",
     title: "Curiosité 45",
+    phone: PHONES.c45, // téléphone sur les genoux → bulle + message
   },
   {
     id: "46",

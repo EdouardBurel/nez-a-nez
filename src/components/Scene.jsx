@@ -16,6 +16,10 @@ import { soundZones as cabinetSoundZones } from "../hotspots.js";
  *
  * Hotspot avec `glowSize` (ex. "17vmin") : lueur de survol ronde,
  * centrée, de ce diamètre, quelle que soit la forme de la zone.
+ * Hotspot avec `noGlow` : aucune lueur au survol (ex. les téléphones).
+ *
+ * `children` : éléments posés DANS l'image, au-dessus des zones
+ * (ex. la bulle de BD du téléphone de la Chambre), en % de l'image.
  */
 export default function Scene({
   hotspots,
@@ -27,6 +31,7 @@ export default function Scene({
   soundZones = cabinetSoundZones,
   showNeon = true,
   vhs = false,
+  children,
 }) {
   const scrollerRef = useRef(null);
   const drag = useRef({ down: false, moved: false, startX: 0, startLeft: 0 });
@@ -124,7 +129,7 @@ export default function Scene({
           <button
             key={spot.id}
             type="button"
-            className={`hotspot${debug ? " debug" : ""}${visited.has(spot.id) ? " visited" : ""}${spot.glowSize ? " glow-round" : ""}`}
+            className={`hotspot${debug ? " debug" : ""}${visited.has(spot.id) ? " visited" : ""}${spot.glowSize ? " glow-round" : ""}${spot.noGlow ? " no-glow" : ""}`}
             style={{
               left: `${spot.cx - spot.w / 2}%`,
               top: `${spot.cy - spot.h / 2}%`,
@@ -141,6 +146,8 @@ export default function Scene({
             {debug && <span className="hotspot-id">{spot.id}</span>}
           </button>
         ))}
+
+        {children}
       </div>
     </div>
   );
